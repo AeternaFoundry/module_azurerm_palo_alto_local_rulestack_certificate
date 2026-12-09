@@ -9,6 +9,11 @@ Optional:
     - description
     - key_vault_certificate_id
     - self_signed
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -18,6 +23,21 @@ EOT
     description              = optional(string)
     key_vault_certificate_id = optional(string)
     self_signed              = optional(bool)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_local_rulestack_certificates : (
+        can(regex("^[a-zA-Z0-9-]{1,128}$", v.name))
+      )
+    ])
+    error_message = "[from paloAltoNameValidation: must match ^[a-zA-Z0-9-]{1,128}$]"
+  }
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
